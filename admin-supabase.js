@@ -1356,11 +1356,23 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function statCard(icon, label, value) {
+    const details = {
+      "Chiffre d'affaires": "revenue",
+      "Bénéfice": "profit",
+      "Produits": "products",
+      "Stock total": "stock",
+      "Ventes enregistrées": "sales"
+    };
+
+    const detailKey = details[label];
+
     return `
-      <div class="branserv-stat-card">
+      <div class="branserv-stat-card"
+           ${detailKey ? `data-dashboard-detail="${detailKey}" role="button" tabindex="0" aria-label="Voir les détails : ${esc(label)}"` : ""}>
         <div class="branserv-stat-icon">${icon}</div>
         <div class="branserv-stat-label">${label}</div>
         <div class="branserv-stat-value">${value}</div>
+        ${detailKey ? '<div style="margin-top:8px;font-size:12px;color:#6d28d9;">👆 Voir les détails</div>' : ""}
       </div>
     `;
   }
@@ -1441,7 +1453,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         supabase
           .from("sales")
-          .select("id,order_id,total,profit,status,sold_at,returned_at"),
+          .select("id,order_id,product_id,product_name,quantity,sale_price,purchase_price,total,profit,status,sold_at,returned_at"),
 
         countTable(supabase, "customers"),
 
@@ -1765,6 +1777,157 @@ document.addEventListener("DOMContentLoaded", function () {
       if (newRefreshButton) {
         newRefreshButton.onclick = loadDashboardStats;
       }
+
+
+      // Détails interactifs du tableau de bord
+      dashboard.onclick = async function(event) {
+        const closeButton = event.target.closest("[data-dashboard-close]");
+        if (closeButton) {
+          const modal = dashboard.querySelector("#branservDashboardDetail");
+          if (modal) modal.remove();
+          return;
+        }
+
+        const stockButton = event.target.closest("[data-stock-product]");
+        if (stockButton) {
+          const productId = stockButton.getAttribute("data-stock-product");
+          const product = products.find(p => String(p.id) === String(productId));
+          if (!product) return;
+
+          const currentStock = Number(product.stock || 0);
+          const answer = prompt(
+            "Nouvelle quantité pour " + product.name + " :",
+            String(currentStock)
+          );
+
+          if (answer === null) return;
+
+          const newStock = Number(answer);
+          if (!Number.isFinite(newStock) || newStock < 0 || !Number.isInteger(newStock)) {
+            alert("Veuillez saisir un nombre entier positif ou zéro.");
+            return;
+          }
+
+          await window.changeStock(product.id, newStock - currentStock);
+          await loadDashboardStats();
+          return;
+        }
+
+        const card = event.target.closest("[data-dashboard-detail]");
+        if (!card) return;
+
+        const type = card.getAttribute("data-dashboard-detail");
+        const validSales = sales.filter(
+          s => String(s.status || "").toLowerCase() !== "returned"
+        );
+
+        const modalTitle = {
+          revenue: "💰 Détails du chiffre d'affaires",
+          profit: "📈 Bénéfice par produit",
+          products: "🛍️ Produits vendus",
+          stock: "📦 Détail du stock",
+          sales: "🧾 Ventes enregistrées"
+        }[type];
+
+        const moneyText = value =>
+          Number(value || 0).toLocaleString("fr-FR") + " FCFA";
+
+        let content = "";
+
+        if (type === "stock") {
+          const sorted = [...products].sort(
+            (a, b) => String(a.name || "").localeCompare(String(b.name || ""), "fr")
+          );
+
+          content = sorted.length ? sorted.map(p => `
+            <div class="dashboard-row">
+              <span>${esc(p.name)}<br>
+                <small>Stock : ${Number(p.stock || 0)}</small>
+              </span>
+              <button type="button"
+                      data-stock-product="${esc(p.id)}"
+                      style="border:0;border-radius:8px;padding:8px 12px;background:#4C1D95;color:#fff;font-weight:700;cursor:pointer;">
+                ✏️ Modifier
+              </button>
+            </div>
+          `).join("") : '<p class="dashboard-empty">Aucun produit.</p>';
+
+        } else if (type === "sales") {
+          content = validSales.length ? [...validSales]
+            .sort((a, b) => new Date(b.sold_at || 0) - new Date(a.sold_at || 0))
+            .map(s => `
+              <div class="dashboard-row">
+                <span>
+                  <strong>${esc(s.product_name || "Produit")}</strong><br>
+                  <small>Vente #${esc(s.id)} · Qté : ${Number(s.quantity || 0)}</small><br>
+                  <small>${s.sold_at ? new Date(s.sold_at).toLocaleString("fr-FR") : "Date inconnue"}</small>
+                </span>
+                <strong>${moneyText(s.total)}</strong>
+              </div>
+            `).join("") : '<p class="dashboard-empty">Aucune vente enregistrée.</p>';
+
+        } else {
+          const grouped = {};
+
+          validSales.forEach(s => {
+            const key = String(s.product_id ?? s.product_name ?? s.id);
+            if (!grouped[key]) {
+              grouped[key] = {
+                name: s.product_name || "Produit",
+                quantity: 0,
+                total: 0,
+                profit: 0
+              };
+            }
+            grouped[key].quantity += Number(s.quantity || 0);
+            grouped[key].total += Number(s.total || 0);
+            grouped[key].profit += Number(s.profit || 0);
+          });
+
+          const items = Object.values(grouped).sort(
+            (a, b) => String(a.name).localeCompare(String(b.name), "fr")
+          );
+
+          content = items.length ? items.map(item => {
+            const amount = type === "profit" ? item.profit : item.total;
+            return `
+              <div class="dashboard-row">
+                <span>
+                  <strong>${esc(item.name)}</strong><br>
+                  <small>Quantité vendue : ${item.quantity}</small>
+                  ${type === "products" ? `<br><small>Montant : ${moneyText(item.total)}</small>` : ""}
+                </span>
+                <strong>${moneyText(amount)}</strong>
+              </div>
+            `;
+          }).join("") : '<p class="dashboard-empty">Aucun produit vendu.</p>';
+        }
+
+        const oldModal = dashboard.querySelector("#branservDashboardDetail");
+        if (oldModal) oldModal.remove();
+
+        dashboard.insertAdjacentHTML("beforeend", `
+          <div id="branservDashboardDetail"
+               style="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;">
+            <div style="background:#fff;border-radius:16px;width:100%;max-width:650px;max-height:85vh;overflow:auto;padding:18px;box-shadow:0 10px 35px rgba(0,0,0,.25);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+                <h3 style="margin:0;">${modalTitle}</h3>
+                <button type="button" data-dashboard-close
+                        style="border:0;background:#eee;border-radius:8px;padding:8px 12px;font-size:18px;cursor:pointer;">✕</button>
+              </div>
+              ${content}
+              <button type="button" data-dashboard-close
+                      style="margin-top:15px;border:0;border-radius:9px;padding:10px 16px;background:#4C1D95;color:#fff;font-weight:700;cursor:pointer;">
+                Fermer
+              </button>
+            </div>
+          </div>
+        `);
+      };
+
+      dashboard.querySelectorAll("[data-dashboard-detail]").forEach(card => {
+        card.style.cursor = "pointer";
+      });
 
       console.log("✅ Dashboard BRANSERV chargé.");
     } catch (error) {
