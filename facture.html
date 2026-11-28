@@ -411,18 +411,17 @@ button:disabled{
           PRO FORMA — EN ATTENTE DE CONFIRMATION
         </div>
 
-        <div class="invoice-number" id="invoiceNumber">
-          —
-        </div>
 
-        <div class="invoice-number" id="invoiceDate">
-          —
-        </div>
 
       </div>
 
     </div>
 
+  </div>
+
+  <div class="invoice-reference-center">
+    <div>Numéro de facture : <span id="invoiceNumber">—</span></div>
+    <div>Date : <span id="invoiceDate">—</span></div>
   </div>
 
   <div id="returnedBanner" class="returned-banner hidden">
@@ -658,5 +657,18 @@ if ('serviceWorker' in navigator) {
 }
 .page .invoice-logo {
   font-weight: normal !important;
+}
+\n
+/* NUMÉRO ET DATE DE FACTURE CENTRÉS */
+.invoice-reference-center {
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 14px auto 22px;
+  width: 100%;
+}
+.invoice-reference-center span {
+  font-weight: 700;
 }
 \n</style>
