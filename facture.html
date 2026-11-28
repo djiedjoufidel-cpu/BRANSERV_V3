@@ -489,10 +489,16 @@ button:disabled{
   </div>
 
   <div class="footer">
-    ETS H-PROMESSE vous sert la qualité,<br>
-    à des bons prix et des services rapides.<br>
-    Merci pour votre confiance.<br>
-    ETS H-PROMESSE — Yaoundé, Cameroun
+    <div style="font-weight: bold; white-space: nowrap; font-size: 10px;">
+      ETS H-PROMESSE vous sert la qualité, à des bons prix et des services rapides.
+    </div>
+    <div style="font-weight: bold; white-space: nowrap; font-size: 9px;">
+      Cosmétiques, informatique, dépannage, habillement et bien d'autres.
+    </div>
+    <div style="font-weight: bold; margin-top: 5px;">
+      Merci pour votre confiance.<br>
+      ETS H-PROMESSE — Yaoundé, Cameroun
+    </div>
   </div>
 
 </div>
@@ -644,4 +650,13 @@ if ('serviceWorker' in navigator) {
     font-size: 10px;
   }
 }
-</style>
+
+/* FACTURE : TEXTE ENTIER EN GRAS */
+.page,
+.page * {
+  font-weight: 700 !important;
+}
+.page .invoice-logo {
+  font-weight: normal !important;
+}
+\n</style>
