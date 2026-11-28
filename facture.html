@@ -270,6 +270,92 @@ button:disabled{
 <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<style>
+/* FACTURE - EN-TÊTE HORIZONTALE ETS H-PROMESSE */
+.branserv-invoice-header .company-side {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  text-align: left !important;
+  min-width: 0 !important;
+}
+
+.branserv-invoice-header .invoice-logo {
+  display: block !important;
+  flex: 0 0 95px !important;
+  width: 95px !important;
+  height: auto !important;
+  margin: 0 !important;
+}
+
+.branserv-invoice-header .company-info {
+  flex: 1 !important;
+  min-width: 0 !important;
+  font-size: 10px !important;
+  line-height: 1.55 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.branserv-invoice-header .company-info strong {
+  font-size: 12px !important;
+}
+
+.branserv-invoice-header .client-side {
+  padding-top: 18px !important;
+  text-align: right !important;
+}
+
+.branserv-invoice-header .invoice-title {
+  margin-top: 14px !important;
+  text-align: right !important;
+}
+
+@media (max-width: 600px) {
+  .branserv-invoice-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .branserv-invoice-header .company-side {
+    gap: 7px !important;
+  }
+
+  .branserv-invoice-header .invoice-logo {
+    flex: 0 0 68px !important;
+    width: 68px !important;
+  }
+
+  .branserv-invoice-header .company-info {
+    font-size: 8px !important;
+    line-height: 1.45 !important;
+  }
+
+  .branserv-invoice-header .company-info strong {
+    font-size: 9px !important;
+  }
+
+  .branserv-invoice-header .client-side {
+    padding-top: 20px !important;
+  }
+
+  .branserv-invoice-header .client-title {
+    font-size: 10px !important;
+  }
+
+  .branserv-invoice-header .client-info {
+    font-size: 8px !important;
+    line-height: 1.5 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .branserv-invoice-header .invoice-title h1 {
+    font-size: 18px !important;
+  }
+}
+</style>
+
 </head>
 
 <body>
@@ -399,7 +485,7 @@ button:disabled{
   </div>
 
   <div class="return-note">
-    Passé 24 h, le(s) produit(s) ne sont plus repris.
+    Passé 3 jours, le(s) produit(s) ne sont plus repris.
   </div>
 
   <div class="footer">
