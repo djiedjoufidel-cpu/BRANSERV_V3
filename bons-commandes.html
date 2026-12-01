@@ -226,9 +226,9 @@ td input,td select{min-width:90px}
 <script src="supabase-client.js"></script>
 
 <script>
-const supabase = window.branservSupabase;
+const poSupabase = window.branservSupabase;
 
-if (!supabase) {
+if (!poSupabase) {
   console.error("Connexion Supabase BRANSERV indisponible.");
 }
 
@@ -264,36 +264,43 @@ document.getElementById("poNumber").value = createPoNumber();
 document.getElementById("poDate").value = today();
 
 async function loadProducts(){
-  const {data:{session}, error:sessionError} =
-    await supabase.auth.getSession();
+  try {
+    if (!poSupabase || !poSupabase.auth) {
+      showMessage("Connexion Supabase indisponible. Vérifiez supabase-client.js.");
+      return;
+    }
 
-  if(sessionError || !session){
-    showMessage(
-      "Connectez-vous d'abord à l'administration BRANSERV, puis revenez sur cette page."
-    );
-    return;
+    const {data:{session}, error:sessionError} =
+      await poSupabase.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!session) {
+      showMessage("Connectez-vous d'abord à l'administration BRANSERV, puis revenez sur cette page.");
+      return;
+    }
+
+    const {data,error} = await poSupabase
+      .from("products")
+      .select("id,name,purchase_price,stock")
+      .order("name",{ascending:true});
+
+    if (error) throw error;
+
+    products = data || [];
+
+    if (products.length === 0) {
+      showMessage("Aucun produit disponible dans la table products.");
+      return;
+    }
+
+    showMessage("Produits chargés depuis Supabase.", "success");
+    addRow();
+
+  } catch (error) {
+    console.error("Erreur loadProducts :", error);
+    showMessage("Erreur de chargement des produits : " + (error.message || error));
   }
-
-  const {data,error} = await supabase
-    .from("products")
-    .select("id,name,purchase_price,stock")
-    .order("name",{ascending:true});
-
-  if(error){
-    console.error(error);
-    showMessage("Impossible de charger les produits depuis Supabase.");
-    return;
-  }
-
-  products = data || [];
-
-  if(products.length === 0){
-    showMessage("Aucun produit disponible dans la table products.");
-    return;
-  }
-
-  showMessage("Produits chargés depuis Supabase.", "success");
-  addRow();
 }
 
 function addRow(){
@@ -403,7 +410,13 @@ function calculateTotal(){
   document.getElementById("grandTotal").textContent = money(total);
 }
 
-document.getElementById("addItem").addEventListener("click",addRow);
+document.getElementById("addItem").addEventListener("click",()=>{
+  if (!products.length) {
+    showMessage("Les produits ne sont pas encore chargés. Vérifiez le message de chargement.");
+    return;
+  }
+  addRow();
+});
 
 
 function loadPoLogo() {
@@ -529,7 +542,7 @@ document.getElementById("downloadPdf").addEventListener("click", async () => {
   doc.setTextColor(7, 94, 89);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
-  doc.text("BON DE COMMANDE FOURNISSEUR", 14, 48);
+  doc.text("BON DE COMMANDE", 14, 48);
 
   doc.setTextColor(30, 30, 30);
   doc.setFont("helvetica", "normal");
