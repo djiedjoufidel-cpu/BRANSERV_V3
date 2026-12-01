@@ -303,7 +303,7 @@ function renderInvoice(order) {
   if (itemsEl) {
     itemsEl.innerHTML = "";
 
-    items.forEach(item => {
+    items.forEach((item, index) => {
       const quantity = Number(item.quantity || 1);
       const price = Number(item.price ?? item.unit_price ?? item.unitPrice ?? 0);
       const total = Number(item.total ?? item.lineTotal ?? (quantity * price));
@@ -311,6 +311,7 @@ function renderInvoice(order) {
       const row = document.createElement("tr");
 
       row.innerHTML = `
+        <td class="num">${index + 1}</td>
         <td>${item.name || item.product_name || item.productName || "Produit"}</td>
         <td>${quantity}</td>
         <td>${money(price)}</td>

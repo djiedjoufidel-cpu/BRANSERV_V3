@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 
 <title>Facture ETS H-PROMESSE</title>
+<link rel="stylesheet" href="document-template.css">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
@@ -460,6 +461,47 @@ button:disabled{
   }
 }
 
+
+/* Intégration de la charte commune ETS H-PROMESSE */
+.invoice-client-block {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+  margin: 22px 0;
+  padding: 14px;
+  border: 1px solid #d7e8e5;
+  border-radius: 8px;
+}
+.invoice-client-block .client-title {
+  color: #075e59;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.invoice-client-block .client-info {
+  font-size: 11px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.invoice-client-block .invoice-title {
+  text-align: right;
+}
+.invoice-client-block .invoice-title h1 {
+  color: #075e59;
+}
+#etsDocumentHeader,
+#etsDocumentFooter {
+  width: 100%;
+}
+@media(max-width:600px) {
+  .invoice-client-block {
+    grid-template-columns: 1fr;
+  }
+  .invoice-client-block .invoice-title {
+    text-align: left;
+  }
+}
+
 </style>
 
 </head>
@@ -468,61 +510,27 @@ button:disabled{
 
 <div class="page" id="facture">
 
-  <div class="header branserv-invoice-header">
+  <div id="etsDocumentHeader"></div>
 
-    <!-- CÔTÉ BRANSERV -->
-    <div class="company-side">
-
-      <img
-        src="logo-ets-h-promesse.png"
-        alt="ETS H-PROMESSE"
-        class="invoice-logo"
-      >
-
-      <div class="company-info">
-        <strong>ETS H-PROMESSE</strong><br>
-        Boutique &amp; Services<br>
-        Yaoundé, Cameroun<br>
-        WhatsApp : +237 651 715 307<br>
-        djiedjoufidel@gmail.com
-      </div>
-
-    </div>
-
-    <!-- CÔTÉ CLIENT -->
+  <div class="invoice-client-block">
     <div class="client-side">
-
-      <div class="client-title">
-        CLIENT
-      </div>
-
+      <div class="client-title">CLIENT</div>
       <div class="client-info">
-
-        <div id="clientInfo">
-          —
-        </div>
-
+        <div id="clientInfo">—</div>
         <div class="client-delivery">
           <strong>Livraison :</strong>
           <span id="deliveryInfo">—</span>
         </div>
-
       </div>
-
-      <div class="invoice-title">
-
-        <h1 id="documentTitle">FACTURE</h1>
-        <div id="documentStatus"
-             style="margin-top:8px;padding:8px 12px;border:1px solid #ccc;border-radius:6px;font-weight:bold;text-align:center;">
-          PRO FORMA — EN ATTENTE DE CONFIRMATION
-        </div>
-
-
-
-      </div>
-
     </div>
 
+    <div class="invoice-title">
+      <h1 id="documentTitle">FACTURE</h1>
+      <div id="documentStatus"
+           style="margin-top:8px;padding:8px 12px;border:1px solid #ccc;border-radius:6px;font-weight:bold;text-align:center;">
+        PRO FORMA — EN ATTENTE DE CONFIRMATION
+      </div>
+    </div>
   </div>
 
   <div class="invoice-reference-center">
@@ -553,6 +561,7 @@ button:disabled{
     <thead>
 
       <tr>
+        <th class="num">N°</th>
         <th>Produit</th>
         <th class="num">Qté</th>
         <th class="num">Prix unitaire</th>
@@ -601,21 +610,10 @@ button:disabled{
   </div>
 
   <div class="return-note">
-    Passé 3 jours, le(s) produit(s) ne sont plus repris.
+    Passé 24 h, le(s) produit(s) ne sont plus repris.
   </div>
 
-  <div class="footer">
-    <div style="font-weight: bold; white-space: nowrap; font-size: 10px;">
-      Commerce général - Bien-être - Import-export
-    </div>
-    <div style="font-weight: bold; white-space: nowrap; font-size: 9px;">
-      Cosmétiques, informatique, dépannage, habillement et bien d'autres.
-    </div>
-    <div style="font-weight: bold; margin-top: 5px;">
-      Merci pour votre confiance.<br>
-      ETS H-PROMESSE — Yaoundé, Cameroun
-    </div>
-  </div>
+  <div id="etsDocumentFooter"></div>
 
 </div>
 
@@ -636,7 +634,16 @@ button:disabled{
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="facture.js"></script>
+<script src="document-template.js"></script>
+<script>
+if (window.ETS_DOCUMENT_TEMPLATE) {
+  window.ETS_DOCUMENT_TEMPLATE.mount(
+    document.getElementById("etsDocumentHeader"),
+    document.getElementById("etsDocumentFooter")
+  );
+}
+</script>
+<script src="facture.js?v=20261201-2"></script>
 
 
 <script>

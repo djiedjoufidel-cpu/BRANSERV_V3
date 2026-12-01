@@ -1,0 +1,129 @@
+:root {
+  --ets-teal: #078b83;
+  --ets-green: #075e59;
+  --ets-dark: #073f3d;
+  --ets-light: #e2f4f1;
+  --ets-white: #ffffff;
+}
+
+.ets-document {
+  background: var(--ets-white);
+  color: #17252b;
+  font-family: Arial, sans-serif;
+}
+
+.ets-header {
+  position: relative;
+  padding: 22px 24px 42px;
+  display: grid;
+  grid-template-columns: 105px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  overflow: hidden;
+  background: white;
+}
+
+.ets-logo {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+}
+
+.ets-company-name {
+  color: var(--ets-green);
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.ets-descriptor {
+  color: var(--ets-green);
+  font-weight: bold;
+  font-style: italic;
+  margin: 5px 0;
+}
+
+.ets-coordinates {
+  border-left: 4px solid var(--ets-teal);
+  padding-left: 16px;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.ets-header-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 45px;
+}
+
+.ets-footer {
+  position: relative;
+  overflow: hidden;
+  background: var(--ets-green);
+  color: white;
+  padding: 48px 22px 22px;
+  text-align: center;
+}
+
+.ets-footer-wave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 38px;
+}
+
+.ets-footer-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.ets-footer-services {
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.7;
+}
+
+.ets-footer-thanks {
+  margin-top: 12px;
+  font-weight: bold;
+  font-style: italic;
+}
+
+@media(max-width:600px) {
+  .ets-header {
+    grid-template-columns: 65px 1fr;
+    padding: 14px 10px 35px;
+    gap: 9px;
+  }
+
+  .ets-logo {
+    width: 65px;
+    height: 65px;
+  }
+
+  .ets-company-name {
+    font-size: 16px;
+  }
+
+  .ets-descriptor,
+  .ets-coordinates {
+    font-size: 9px;
+  }
+
+  .ets-coordinates {
+    grid-column: 2;
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+@media print {
+  .ets-header,
+  .ets-footer {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

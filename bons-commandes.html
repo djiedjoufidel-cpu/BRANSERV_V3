@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bon de commande fournisseur - ETS H-PROMESSE</title>
+<link rel="stylesheet" href="document-template.css">
 
 <style>
 *{box-sizing:border-box}
@@ -13,7 +14,7 @@ body{
   background:#f4f5f7;
   color:#222;
 }
-header{
+.admin-header{
   background:#111;
   color:white;
   padding:16px;
@@ -23,7 +24,7 @@ header{
   flex-wrap:wrap;
   gap:10px;
 }
-header a{color:#ffd400;text-decoration:none;font-weight:bold}
+.admin-header a{color:#ffd400;text-decoration:none;font-weight:bold}
 .container{
   max-width:1100px;
   margin:20px auto;
@@ -111,7 +112,9 @@ td input,td select{min-width:90px}
 
 <body>
 
-<header>
+<div id="etsDocumentHeader"></div>
+
+<header class="admin-header">
   <strong>ETS H-PROMESSE — ADMINISTRATION</strong>
   <a href="admin.html">← Retour au tableau de bord</a>
 </header>
@@ -213,6 +216,9 @@ td input,td select{min-width:90px}
 
 </div>
 
+<div id="etsDocumentFooter"></div>
+
+<script src="document-template.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -399,101 +405,223 @@ function calculateTotal(){
 
 document.getElementById("addItem").addEventListener("click",addRow);
 
-document.getElementById("downloadPdf").addEventListener("click",()=>{
+
+function loadPoLogo() {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext("2d").drawImage(img, 0, 0);
+        resolve(canvas.toDataURL("image/png"));
+      } catch (error) {
+        console.warn("Logo PDF indisponible :", error);
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = "logo-ets-h-promesse.png";
+  });
+}
+
+function drawPoWave(doc, y, height, color, phase) {
+  const width = doc.internal.pageSize.getWidth();
+  const segments = 12;
+  const segmentWidth = width / segments;
+
+  doc.setFillColor(...color);
+
+  for (let i = 0; i < segments; i++) {
+    const x1 = i * segmentWidth;
+    const x2 = (i + 1) * segmentWidth;
+    const top1 = y + Math.sin(i * 0.65 + phase) * 2;
+    const top2 = y + Math.sin((i + 1) * 0.65 + phase) * 2;
+
+    doc.triangle(x1, top1, x2, top2, x2, y + height, "F");
+    doc.triangle(x1, top1, x2, y + height, x1, y + height, "F");
+  }
+}
+
+function drawPoBranding(doc, logoData) {
+  const width = doc.internal.pageSize.getWidth();
+  const height = doc.internal.pageSize.getHeight();
+
+  if (logoData) {
+    doc.addImage(logoData, "PNG", 12, 6, 25, 25);
+  }
+
+  doc.setTextColor(7, 94, 89);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.text("ETS H-PROMESSE", 41, 13);
+
+  doc.setFont("helvetica", "bolditalic");
+  doc.setFontSize(8);
+  doc.text("Commerce général - Bien-être - Import-export", 41, 19);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.text("Yaoundé, Cameroun", 41, 25);
+
+  doc.setFontSize(7);
+  doc.text("WhatsApp : +237 651 715 307", width - 12, 13, {align:"right"});
+  doc.text("djiedjoufidel@gmail.com", width - 12, 19, {align:"right"});
+
+  drawPoWave(doc, 33, 7, [7, 94, 89], 0);
+  drawPoWave(doc, 36, 5, [7, 139, 131], 1.2);
+
+  doc.setFillColor(7, 94, 89);
+  doc.rect(0, height - 19, width, 19, "F");
+  drawPoWave(doc, height - 20, 4, [7, 139, 131], 0.8);
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  doc.text("ETS H-PROMESSE", width / 2, height - 10, {align:"center"});
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7);
+  doc.text(
+    "Cosmétiques • Informatique • Dépannage • Habillement et autres services",
+    width / 2,
+    height - 6,
+    {align:"center"}
+  );
+  doc.setFont("helvetica", "bolditalic");
+  doc.text("Merci pour votre confiance.", width / 2, height - 2, {align:"center"});
+}
+
+document.getElementById("downloadPdf").addEventListener("click", async () => {
   const supplier = document.getElementById("supplierName").value.trim();
   const lines = getLines();
 
-  if(!supplier){
+  if (!supplier) {
     showMessage("Veuillez renseigner le nom du fournisseur.");
     return;
   }
 
-  if(lines.length === 0){
+  if (lines.length === 0) {
     showMessage("Ajoutez au moins un produit avec une quantité valide.");
     return;
   }
 
-  if(!window.jspdf || !window.jspdf.jsPDF){
+  if (!window.jspdf || !window.jspdf.jsPDF) {
     showMessage("Le module PDF n'est pas chargé. Vérifiez votre connexion Internet.");
     return;
   }
 
   const {jsPDF} = window.jspdf;
   const doc = new jsPDF();
+  const logoData = await loadPoLogo();
 
   const poNumber = document.getElementById("poNumber").value;
   const poDate = document.getElementById("poDate").value;
-  const total = lines.reduce((sum,line)=>sum+line.total,0);
-
-  doc.setFontSize(18);
-  doc.text("ETS H-PROMESSE",14,18);
-
-  doc.setFontSize(11);
-  doc.text("BON DE COMMANDE FOURNISSEUR",14,27);
-
-  doc.setFontSize(10);
-  doc.text("N° : " + poNumber,14,37);
-  doc.text("Date : " + poDate,14,44);
-
-  doc.setFontSize(12);
-  doc.text("Fournisseur",14,56);
-
-  doc.setFontSize(10);
-  doc.text("Nom : " + supplier,14,64);
+  const total = lines.reduce((sum, line) => sum + line.total, 0);
 
   const phone = document.getElementById("supplierPhone").value.trim();
   const address = document.getElementById("supplierAddress").value.trim();
   const email = document.getElementById("supplierEmail").value.trim();
 
-  let y = 71;
-  if(phone){doc.text("Téléphone : " + phone,14,y);y+=7;}
-  if(address){doc.text("Adresse : " + address,14,y);y+=7;}
-  if(email){doc.text("Email : " + email,14,y);y+=7;}
+  const width = doc.internal.pageSize.getWidth();
+
+  doc.setTextColor(7, 94, 89);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("BON DE COMMANDE FOURNISSEUR", 14, 48);
+
+  doc.setTextColor(30, 30, 30);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.text("N° : " + poNumber, 14, 56);
+  doc.text("Date : " + poDate, width - 14, 56, {align:"right"});
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.text("FOURNISSEUR", 14, 66);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.text("Nom : " + supplier, 14, 73);
+
+  let y = 80;
+  if (phone) {
+    doc.text("Téléphone : " + phone, 14, y);
+    y += 6;
+  }
+  if (address) {
+    doc.text("Adresse : " + address, 14, y);
+    y += 6;
+  }
+  if (email) {
+    doc.text("Email : " + email, 14, y);
+    y += 6;
+  }
 
   doc.autoTable({
-    startY:y+5,
-    head:[["Désignation","Quantité","Prix unitaire (FCFA)","Total (FCFA)"]],
-    body:lines.map(line=>[
+    startY: y + 5,
+    margin: {top: 47, bottom: 40, left: 14, right: 14},
+    head: [["Désignation", "Quantité", "Prix unitaire (FCFA)", "Total (FCFA)"]],
+    body: lines.map(line => [
       line.name,
       String(line.quantity),
       money(line.unitPrice),
       money(line.total)
     ]),
-    theme:"grid",
-    headStyles:{fillColor:[35,35,35]},
-    styles:{fontSize:9,cellPadding:3}
+    theme: "grid",
+    headStyles: {fillColor: [7, 94, 89], textColor: [255, 255, 255]},
+    styles: {fontSize: 9, cellPadding: 3},
+    didDrawPage: function() {}
   });
 
   let finalY = doc.lastAutoTable.finalY + 12;
 
-  doc.setFontSize(12);
-  doc.text("TOTAL GÉNÉRAL : " + money(total) + " FCFA",196,finalY,{align:"right"});
+  if (finalY > 238) {
+    doc.addPage();
+    finalY = 55;
+  }
+
+  doc.setTextColor(7, 94, 89);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("TOTAL GÉNÉRAL : " + money(total) + " FCFA", width - 14, finalY, {align:"right"});
 
   const notes = document.getElementById("notes").value.trim();
-  if(notes){
+  if (notes) {
     finalY += 12;
-    doc.setFontSize(10);
-    doc.text("Observations :",14,finalY);
-    const noteLines = doc.splitTextToSize(notes,180);
-    doc.text(noteLines,14,finalY+7);
+    doc.setTextColor(30, 30, 30);
+    doc.setFontSize(9);
+    doc.text("Observations :", 14, finalY);
+    const noteLines = doc.splitTextToSize(notes, 180);
+    doc.text(noteLines, 14, finalY + 7);
     finalY += 7 + noteLines.length * 5;
   }
 
-  finalY += 25;
-  if(finalY > 270){
+  if (finalY > 238) {
     doc.addPage();
-    finalY = 35;
+    finalY = 55;
+  } else {
+    finalY += 25;
   }
 
-  doc.setFontSize(10);
-  doc.text("Signature du fournisseur",25,finalY);
-  doc.text("Signature de la direction",125,finalY);
-  doc.line(20,finalY+25,85,finalY+25);
-  doc.line(120,finalY+25,185,finalY+25);
+  doc.setTextColor(30, 30, 30);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.text("Signature du fournisseur", 25, finalY);
+  doc.text("Signature de la direction", 125, finalY);
+  doc.line(20, finalY + 25, 85, finalY + 25);
+  doc.line(120, finalY + 25, 185, finalY + 25);
+
+  for (let page = 1; page <= doc.getNumberOfPages(); page++) {
+    doc.setPage(page);
+    drawPoBranding(doc, logoData);
+  }
 
   doc.save(poNumber + ".pdf");
   showMessage("Le bon de commande PDF a été généré.", "success");
 });
+
 
 loadProducts();
 </script>
