@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bon de commande fournisseur - ETS H-PROMESSE</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f4f5f7;
+  color:#222;
+}
+header{
+  background:#111;
+  color:white;
+  padding:16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+}
+header a{color:#ffd400;text-decoration:none;font-weight:bold}
+.container{
+  max-width:1100px;
+  margin:20px auto;
+  padding:15px;
+}
+.card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:18px;
+  box-shadow:0 2px 8px #0000000c;
+}
+h1{font-size:24px;margin-top:0}
+h2{font-size:18px;margin-top:0}
+label{
+  display:block;
+  font-weight:bold;
+  margin:10px 0 5px;
+}
+input,select{
+  width:100%;
+  padding:10px;
+  border:1px solid #ccc;
+  border-radius:7px;
+  font-size:15px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:12px;
+}
+.btn{
+  border:0;
+  background:#ffd400;
+  color:#111;
+  padding:11px 17px;
+  border-radius:8px;
+  margin:7px 5px 0 0;
+  font-weight:bold;
+  cursor:pointer;
+}
+.btn-dark{background:#222;color:white}
+.btn-red{background:#e53935;color:white}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+}
+th,td{
+  border:1px solid #ddd;
+  padding:9px;
+  text-align:left;
+}
+th{background:#222;color:white}
+td input,td select{min-width:90px}
+.total{
+  text-align:right;
+  font-size:22px;
+  font-weight:bold;
+  margin-top:18px;
+}
+.message{padding:12px;border-radius:8px;margin:10px 0}
+.error{background:#ffe5e5;color:#9b1111}
+.success{background:#e5f8e9;color:#17652b}
+.signature{
+  display:flex;
+  justify-content:space-between;
+  gap:25px;
+  margin-top:45px;
+}
+.signature div{width:45%;text-align:center}
+.signature-line{
+  border-bottom:1px solid #222;
+  height:55px;
+  margin-top:10px;
+}
+@media(max-width:600px){
+  .container{padding:10px}
+  .card{padding:14px}
+  h1{font-size:21px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <strong>ETS H-PROMESSE — ADMINISTRATION</strong>
+  <a href="admin.html">← Retour au tableau de bord</a>
+</header>
+
+<div class="container">
+
+<div class="card">
+  <h1>📋 Bon de commande fournisseur</h1>
+  <p>Préparation d'une commande d'approvisionnement.</p>
+  <div id="message" class="message" style="display:none"></div>
+</div>
+
+<div class="card">
+  <h2>Informations du bon</h2>
+  <div class="grid">
+    <div>
+      <label>Numéro du bon</label>
+      <input id="poNumber" readonly>
+    </div>
+    <div>
+      <label>Date</label>
+      <input id="poDate" type="date">
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Fournisseur</h2>
+  <div class="grid">
+    <div>
+      <label>Nom / entreprise</label>
+      <input id="supplierName" placeholder="Nom du fournisseur">
+    </div>
+    <div>
+      <label>Téléphone</label>
+      <input id="supplierPhone" placeholder="Téléphone">
+    </div>
+    <div>
+      <label>Adresse</label>
+      <input id="supplierAddress" placeholder="Adresse du fournisseur">
+    </div>
+    <div>
+      <label>Email</label>
+      <input id="supplierEmail" type="email" placeholder="Email (facultatif)">
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Produits à commander</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Produit</th>
+          <th>Quantité</th>
+          <th>Prix d'achat (FCFA)</th>
+          <th>Total (FCFA)</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody"></tbody>
+    </table>
+  </div>
+
+  <button class="btn btn-dark" type="button" id="addItem">
+    + Ajouter un produit
+  </button>
+
+  <div class="total">
+    Total général : <span id="grandTotal">0</span> FCFA
+  </div>
+</div>
+
+<div class="card">
+  <h2>Observations</h2>
+  <textarea id="notes" rows="3"
+    style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px"
+    placeholder="Informations complémentaires (facultatif)"></textarea>
+
+  <div class="signature">
+    <div>
+      <strong>Signature du fournisseur</strong>
+      <div class="signature-line"></div>
+    </div>
+    <div>
+      <strong>Signature de la direction</strong>
+      <div class="signature-line"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <button class="btn" type="button" id="downloadPdf">
+    📄 Télécharger le bon en PDF
+  </button>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-client.js"></script>
+
+<script>
+const supabase = window.branservSupabase;
+
+if (!supabase) {
+  console.error("Connexion Supabase BRANSERV indisponible.");
+}
+
+let products = [];
+
+const body = document.getElementById("itemsBody");
+const message = document.getElementById("message");
+
+function showMessage(text, type="error"){
+  message.textContent = text;
+  message.className = "message " + type;
+  message.style.display = "block";
+}
+
+function money(value){
+  return Number(value || 0).toLocaleString("fr-FR");
+}
+
+function today(){
+  const d = new Date();
+  const offset = d.getTimezoneOffset();
+  return new Date(d.getTime() - offset * 60000)
+    .toISOString().slice(0,10);
+}
+
+function createPoNumber(){
+  const d = today().replaceAll("-","");
+  const suffix = Math.floor(1000 + Math.random() * 9000);
+  return "BC-" + d + "-" + suffix;
+}
+
+document.getElementById("poNumber").value = createPoNumber();
+document.getElementById("poDate").value = today();
+
+async function loadProducts(){
+  const {data:{session}, error:sessionError} =
+    await supabase.auth.getSession();
+
+  if(sessionError || !session){
+    showMessage(
+      "Connectez-vous d'abord à l'administration BRANSERV, puis revenez sur cette page."
+    );
+    return;
+  }
+
+  const {data,error} = await supabase
+    .from("products")
+    .select("id,name,purchase_price,stock")
+    .order("name",{ascending:true});
+
+  if(error){
+    console.error(error);
+    showMessage("Impossible de charger les produits depuis Supabase.");
+    return;
+  }
+
+  products = data || [];
+
+  if(products.length === 0){
+    showMessage("Aucun produit disponible dans la table products.");
+    return;
+  }
+
+  showMessage("Produits chargés depuis Supabase.", "success");
+  addRow();
+}
+
+function addRow(){
+  const tr = document.createElement("tr");
+
+  const productCell = document.createElement("td");
+  const select = document.createElement("select");
+  select.innerHTML = '<option value="">Choisir un produit</option>';
+
+  products.forEach(p=>{
+    const option = document.createElement("option");
+    option.value = String(p.id);
+    option.textContent = p.name || "Produit";
+    select.appendChild(option);
+  });
+
+  productCell.appendChild(select);
+
+  const qtyCell = document.createElement("td");
+  const qty = document.createElement("input");
+  qty.type = "number";
+  qty.min = "1";
+  qty.value = "1";
+  qtyCell.appendChild(qty);
+
+  const priceCell = document.createElement("td");
+  const price = document.createElement("input");
+  price.type = "number";
+  price.min = "0";
+  price.step = "1";
+  price.value = "0";
+  priceCell.appendChild(price);
+
+  const totalCell = document.createElement("td");
+  totalCell.textContent = "0";
+
+  const actionCell = document.createElement("td");
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "btn btn-red";
+  remove.textContent = "Retirer";
+  actionCell.appendChild(remove);
+
+  tr.append(productCell,qtyCell,priceCell,totalCell,actionCell);
+  body.appendChild(tr);
+
+  function update(){
+    const q = Math.max(0,Number(qty.value || 0));
+    const p = Math.max(0,Number(price.value || 0));
+    const sum = q * p;
+
+    totalCell.textContent = money(sum);
+    calculateTotal();
+  }
+
+  select.addEventListener("change",()=>{
+    const product = products.find(
+      p=>String(p.id) === select.value
+    );
+
+    if(product){
+      price.value = Number(product.purchase_price || 0);
+    }
+    update();
+  });
+
+  qty.addEventListener("input",update);
+  price.addEventListener("input",update);
+
+  remove.addEventListener("click",()=>{
+    tr.remove();
+    calculateTotal();
+  });
+
+  update();
+}
+
+function getLines(){
+  const lines = [];
+
+  body.querySelectorAll("tr").forEach(tr=>{
+    const select = tr.querySelector("select");
+    const inputs = tr.querySelectorAll("input");
+
+    const product = products.find(
+      p=>String(p.id) === select.value
+    );
+
+    const quantity = Number(inputs[0].value || 0);
+    const unitPrice = Number(inputs[1].value || 0);
+
+    if(product && quantity > 0 && unitPrice >= 0){
+      lines.push({
+        name:product.name || "Produit",
+        quantity,
+        unitPrice,
+        total:quantity * unitPrice
+      });
+    }
+  });
+
+  return lines;
+}
+
+function calculateTotal(){
+  const total = getLines().reduce((sum,line)=>sum+line.total,0);
+  document.getElementById("grandTotal").textContent = money(total);
+}
+
+document.getElementById("addItem").addEventListener("click",addRow);
+
+document.getElementById("downloadPdf").addEventListener("click",()=>{
+  const supplier = document.getElementById("supplierName").value.trim();
+  const lines = getLines();
+
+  if(!supplier){
+    showMessage("Veuillez renseigner le nom du fournisseur.");
+    return;
+  }
+
+  if(lines.length === 0){
+    showMessage("Ajoutez au moins un produit avec une quantité valide.");
+    return;
+  }
+
+  if(!window.jspdf || !window.jspdf.jsPDF){
+    showMessage("Le module PDF n'est pas chargé. Vérifiez votre connexion Internet.");
+    return;
+  }
+
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF();
+
+  const poNumber = document.getElementById("poNumber").value;
+  const poDate = document.getElementById("poDate").value;
+  const total = lines.reduce((sum,line)=>sum+line.total,0);
+
+  doc.setFontSize(18);
+  doc.text("ETS H-PROMESSE",14,18);
+
+  doc.setFontSize(11);
+  doc.text("BON DE COMMANDE FOURNISSEUR",14,27);
+
+  doc.setFontSize(10);
+  doc.text("N° : " + poNumber,14,37);
+  doc.text("Date : " + poDate,14,44);
+
+  doc.setFontSize(12);
+  doc.text("Fournisseur",14,56);
+
+  doc.setFontSize(10);
+  doc.text("Nom : " + supplier,14,64);
+
+  const phone = document.getElementById("supplierPhone").value.trim();
+  const address = document.getElementById("supplierAddress").value.trim();
+  const email = document.getElementById("supplierEmail").value.trim();
+
+  let y = 71;
+  if(phone){doc.text("Téléphone : " + phone,14,y);y+=7;}
+  if(address){doc.text("Adresse : " + address,14,y);y+=7;}
+  if(email){doc.text("Email : " + email,14,y);y+=7;}
+
+  doc.autoTable({
+    startY:y+5,
+    head:[["Désignation","Quantité","Prix unitaire (FCFA)","Total (FCFA)"]],
+    body:lines.map(line=>[
+      line.name,
+      String(line.quantity),
+      money(line.unitPrice),
+      money(line.total)
+    ]),
+    theme:"grid",
+    headStyles:{fillColor:[35,35,35]},
+    styles:{fontSize:9,cellPadding:3}
+  });
+
+  let finalY = doc.lastAutoTable.finalY + 12;
+
+  doc.setFontSize(12);
+  doc.text("TOTAL GÉNÉRAL : " + money(total) + " FCFA",196,finalY,{align:"right"});
+
+  const notes = document.getElementById("notes").value.trim();
+  if(notes){
+    finalY += 12;
+    doc.setFontSize(10);
+    doc.text("Observations :",14,finalY);
+    const noteLines = doc.splitTextToSize(notes,180);
+    doc.text(noteLines,14,finalY+7);
+    finalY += 7 + noteLines.length * 5;
+  }
+
+  finalY += 25;
+  if(finalY > 270){
+    doc.addPage();
+    finalY = 35;
+  }
+
+  doc.setFontSize(10);
+  doc.text("Signature du fournisseur",25,finalY);
+  doc.text("Signature de la direction",125,finalY);
+  doc.line(20,finalY+25,85,finalY+25);
+  doc.line(120,finalY+25,185,finalY+25);
+
+  doc.save(poNumber + ".pdf");
+  showMessage("Le bon de commande PDF a été généré.", "success");
+});
+
+loadProducts();
+</script>
+
+</body>
+</html>

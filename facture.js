@@ -246,23 +246,23 @@ function renderInvoice(order) {
   const pdfButton = document.getElementById("pdfButton");
 
   let titleText = "FACTURE PRO FORMA";
-  let statusText = "PRO FORMA — EN ATTENTE DE CONFIRMATION";
+  let statusText = "EN ATTENTE DE CONFIRMATION";
 
   if (status === "confirmed") {
     titleText = "FACTURE PRO FORMA — COMMANDE CONFIRMÉE";
-    statusText = "PRO FORMA — COMMANDE CONFIRMÉE, EN ATTENTE DE VENTE";
+    statusText = "EN ATTENTE DE VENTE";
   } else if (status === "sold" || status === "delivered") {
     titleText = "FACTURE DÉFINITIVE";
-    statusText = "FACTURE DÉFINITIVE";
+    statusText = "COMMANDE CONFIRMÉE";
   } else if (status === "rejected") {
     titleText = "COMMANDE REJETÉE";
-    statusText = "COMMANDE REJETÉE — DOCUMENT NON VALABLE";
+    statusText = "DOCUMENT NON VALABLE";
   } else if (status === "abandoned") {
     titleText = "COMMANDE ABANDONNÉE";
-    statusText = "COMMANDE ABANDONNÉE — DOCUMENT NON VALABLE";
+    statusText = "DOCUMENT NON VALABLE";
   } else if (status === "returned") {
     titleText = "FACTURE ANNULÉE — RETOUR";
-    statusText = "VENTE RETOURNÉE — FACTURE ANNULÉE";
+    statusText = "VENTE RETOURNÉE";
   }
 
   if (documentTitle) documentTitle.textContent = titleText;
